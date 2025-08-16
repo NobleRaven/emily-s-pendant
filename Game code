@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emily's Pendant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom CSS for a dark, glowing theme */
+        .glowing-text {
+            text-shadow: 0 0 5px #fefefe, 0 0 10px #fefefe;
+        }
+        .glowing-box-shadow {
+            box-shadow: 0 0 10px rgba(126, 34, 206, 0.5), 0 0 20px rgba(126, 34, 206, 0.3);
+            transition: transform 0.1s ease-in-out;
+        }
+        .glowing-box-shadow:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 flex flex-col items-center justify-center min-h-screen p-4">
+
+    <div id="game-container" class="w-full max-w-4xl p-6 bg-gray-800 rounded-2xl glowing-box-shadow border-2 border-purple-800">
+
+        <header class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-bold text-purple-400 glowing-text mb-2">Emily's Pendant</h1>
+            <h2 class="text-xl md:text-2xl text-gray-300">Shatter the Pendant, Free a Soul</h2>
+            <div class="mt-4 p-3 bg-gray-700 rounded-xl flex justify-between items-center glowing-box-shadow">
+                <div>
+                    <div class="text-sm text-gray-400">Current Shards</div>
+                    <div id="shard-count" class="text-2xl md:text-3xl font-bold text-teal-400 glowing-text">0</div>
+                </div>
+                <div>
+                    <div class="text-sm text-gray-400">Shards per Click</div>
+                    <div id="spc-display" class="text-2xl md:text-3xl font-bold text-teal-400 glowing-text">1</div>
+                </div>
+            </div>
+        </header>
+
+        <div id="emily-dialogue" class="text-center mb-8 p-4 bg-purple-900 rounded-xl glowing-box-shadow border-2 border-purple-700">
+            <p id="dialogue-text" class="mt-2 text-gray-200 italic"></p>
+        </div>
+
+        <div class="flex flex-col items-center justify-center p-8 bg-gray-700 rounded-2xl glowing-box-shadow mb-8">
+            <p class="text-lg mb-4 text-gray-300">Click the pendant to collect shards...</p>
+            <div id="pendant" class="cursor-pointer w-48 h-48 md:w-64 md:h-64 flex items-center justify-center p-4 bg-gray-800 rounded-full glowing-box-shadow hover:scale-105 transition-transform">
+                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="gradient-quartz" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:rgb(255,255,255);stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:rgb(190,190,255);stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                    <polygon points="50,10 90,40 90,70 50,90 10,70 10,40" fill="url(#gradient-quartz)" stroke="#fff" stroke-width="2" />
+                    <circle cx="50" cy="50" r="10" fill="#a0a0ff" />
+                </svg>
+            </div>
+        </div>
+
+        <div class="flex justify-center mb-8">
+            <button id="turn-in-button" class="p-3 bg-red-600 rounded-lg font-bold hover:bg-red-700 transition-colors">Turn Yourself In</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="md:col-span-3 text-center">
+                <h3 class="text-3xl font-bold text-purple-400 mb-4 glowing-text">Tools</h3>
+            </div>
+            <div id="tool-1" class="tool-card p-4 bg-gray-700 rounded-xl glowing-box-shadow">
+                <h4 class="text-lg font-bold">Small Knife</h4>
+                <p class="text-sm text-gray-400">A simple kitchen knife. Ineffective against the enchanted quartz.</p>
+                <p class="mt-2 text-lg text-teal-400 font-bold">SPC: +2</p>
+                <p class="text-sm text-gray-300">Cost: 100 shards<br>Shard Reduction: 100</p>
+                <button class="buy-button mt-4 w-full p-2 bg-purple-600 rounded-lg font-bold hover:bg-purple-700 transition-colors" data-cost="100" data-reduction="100" data-spc="2" data-id="1">Buy</button>
+            </div>
+            <div id="tool-2" class="tool-card p-4 bg-gray-700 rounded-xl glowing-box-shadow">
+                <h4 class="text-lg font-bold">Chisel</h4>
+                <p class="text-sm text-gray-400">A rock chisel. Better than a knife, but it's a slow process.</p>
+                <p class="mt-2 text-lg text-teal-400 font-bold">SPC: +10</p>
+                <p class="text-sm text-gray-300">Cost: 300 shards<br>Shard Reduction: 300</p>
+                <button class="buy-button mt-4 w-full p-2 bg-purple-600 rounded-lg font-bold hover:bg-purple-700 transition-colors" data-cost="300" data-reduction="300" data-spc="10" data-id="2">Buy</button>
+            </div>
+            <div id="tool-3" class="tool-card p-4 bg-gray-700 rounded-xl glowing-box-shadow">
+                <h4 class="text-lg font-bold">Hammer</h4>
+                <p class="text-sm text-gray-400">Standard hammer. Brute force over precision.</p>
+                <p class="mt-2 text-lg text-teal-400 font-bold">SPC: +50</p>
+                <p class="text-sm text-gray-300">Cost: 750 shards<br>Shard Reduction: 750</p>
+                <button class="buy-button mt-4 w-full p-2 bg-purple-600 rounded-lg font-bold hover:bg-purple-700 transition-colors" data-cost="750" data-reduction="750" data-spc="50" data-id="3">Buy</button>
+            </div>
+            <div id="tool-4" class="tool-card p-4 bg-gray-700 rounded-xl glowing-box-shadow">
+                <h4 class="text-lg font-bold">Blow Torch</h4>
+                <p class="text-sm text-gray-400">Its intense heat weakens the quartz, making it brittle.</p>
+                <p class="mt-2 text-lg text-teal-400 font-bold">SPC: +250</p>
+                <p class="text-sm text-gray-300">Cost: 1,500 shards<br>Shard Reduction: 1,500</p>
+                <button class="buy-button mt-4 w-full p-2 bg-purple-600 rounded-lg font-bold hover:bg-purple-700 transition-colors" data-cost="1500" data-reduction="1500" data-spc="250" data-id="4">Buy</button>
+            </div>
+            <div id="tool-5" class="tool-card p-4 bg-gray-700 rounded-xl glowing-box-shadow">
+                <h4 class="text-lg font-bold">Sledgehammer</h4>
+                <p class="text-sm text-gray-400">Immense weight for heavy, destructive blows.</p>
+                <p class="mt-2 text-lg text-teal-400 font-bold">SPC: +1,250</p>
+                <p class="text-sm text-gray-300">Cost: 3,000 shards<br>Shard Reduction: 3,000</p>
+                <button class="buy-button mt-4 w-full p-2 bg-purple-600 rounded-lg font-bold hover:bg-purple-700 transition-colors" data-cost="3000" data-reduction="3000" data-spc="1250" data-id="5">Buy</button>
+            </div>
+            <div id="tool-6" class="tool-card p-4 bg-gray-700 rounded-xl glowing-box-shadow">
+                <h4 class="text-lg font-bold">Branding Iron</h4>
+                <p class="text-sm text-gray-400">The final tool, a branding iron that burns the sigil of Asmodeus. It is the only thing powerful enough to fully shatter the pendant.</p>
+                <p class="mt-2 text-lg text-teal-400 font-bold">SPC: +5,000</p>
+                <p class="text-sm text-gray-300">Cost: 12,000 shards<br>Shard Reduction: 12,000</p>
+                <button class="buy-button mt-4 w-full p-2 bg-purple-600 rounded-lg font-bold hover:bg-purple-700 transition-colors" data-cost="12000" data-reduction="12000" data-spc="5000" data-id="6">Buy</button>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="ending-modal" class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 z-50 hidden">
+        <div id="ending-content" class="bg-gray-800 p-8 rounded-2xl text-center glowing-box-shadow w-full max-w-xl">
+            </div>
+    </div>
+    
+    <script>
+        window.onload = function() {
+            // --- Game State Variables ---
+            let shards = 0;
+            let spc = 1; // Shards per click
+            const totalShardsGoal = 150000;
+            const purchasedTools = {};
+            const dialogTriggered = {};
+
+            // --- DOM Elements ---
+            const shardCountElem = document.getElementById('shard-count');
+            const spcDisplayElem = document.getElementById('spc-display');
+            const pendantElem = document.getElementById('pendant');
+            const buyButtons = document.querySelectorAll('.buy-button');
+            const dialogueTextElem = document.getElementById('dialogue-text');
+            const turnInButton = document.getElementById('turn-in-button');
+            const endingModal = document.getElementById('ending-modal');
+            const endingContent = document.getElementById('ending-content');
+
+            // --- Dialogue & Milestone Data ---
+            const dialogueLines = [
+                { trigger: 0, text: "Hello? Can you hear me? Thank you for getting me out of that synagogue. My name is Emily Hunt. Ten years ago, I died and had my soul trapped in this pendant. Can you please break the pendant and free me? If you do, I promise to reward you. This pendant is enchanted to become hard to break, but that doesn’t mean it's unbreakable. What you need to do is click on the pendant. With each click, you obtain a shard of the pendant. If you get 150,000 shards, the pendant will be broken and I’ll be free." },
+                { trigger: 100, text: "I appreciate you trying to help me. However, you're going to need something stronger to break this pendant. Use the shards you've accumulated to buy a tool that'll break it into more shards." },
+                { trigger: "buy_message", text: "As you might’ve noticed, the shards used to buy the tool were deducted from your shard count. That’s because the pendant regenerates whenever it’s left alone for too long." },
+                // Positive Encouragement up to 100 shards
+                { trigger: "pre_100", text: "You can do it! Keep clicking!" },
+                { trigger: "pre_100", text: "Almost there! I can feel the pendant weakening!" },
+                // Story Milestones
+                { trigger: 1000, text: "I can’t wait to be out of this pendant. Once I do, I will bring true justice to the world, starting with my hometown, Collymore City." },
+                { trigger: 2500, text: "I’m sure you’re wondering how I ended up in this pendant. Well, after I died I was chosen by my master to return to this world and rid Collymore City of any and all discrimination. However, not everyone understood my intent." },
+                { trigger: 5000, text: "I still remember the day my master chose me to rid Collymore City of evil. He presented me with a special tool, one that granted me more power every time I used it. If only this pendant wasn’t consecrated. Otherwise, I would’ve still had my tool and used it to get myself out of this pendant." },
+                { trigger: "tool_6", text: "Is that…? Wow, I don’t believe it. It’s my master’s branding iron! He must’ve allowed you to use it because he recognized your intent on helping me. Maybe he’ll choose you to become his disciple like me." },
+                { trigger: 7500, text: "I used to have a best friend when I was alive. You know that autistic independent journalist, Hailey Jennings. We’d been besties since middle school. That was until Hailey decided to betray me." },
+                { trigger: 10000, text: "You know what’s ironic? Hailey became a journalist because of her strong sense of justice. Yet somehow, she of all people failed to understand that everything I’d done was for the greater good. Then again, she never had to suffer like I did." },
+                { trigger: 25000, text: "For as long as I can remember, I’ve received a lot of unjust hatred and abuse. I can’t even count the number of times I was punished for petty reasons, it wasn’t until the day before I died that I learned the disturbing truth behind it all." },
+                { trigger: 50000, text: "When I was 17, my parents finally admitted that they were always hard on me because I have autism. They’d kept it a secret because they wanted me to be normal, hence why I was never given the help I needed growing up. All this time, I was accused of things like having an attitude problem and being a screen addict. Turns out those were all lies used to cover up the symptoms of my autism, like how I struggled to control my emotions or learn as quickly as my classmates. I died a few days after the confession." },
+                { trigger: 75000, text: "How did I die at such a young age, you ask? Well, according to the hospital where it happened, I died of complications during an appendectomy. But the truth was that my master took my soul so that he could help me realize my dream for bringing justice to the world, and I’d let him. I wanted to go with him because I knew that the only thing that waited for me on Earth was more pain." },
+                { trigger: 100000, text: "After years of training under my master, I was finally ready to begin my mission of vengeance on those who’d wronged me in life. One by one, I made everyone who wronged me suffer. However, my mission was cut short when Hailey decided to ruin everything. In fact, she was the one who’d trapped me in this pendant. How she could let these people get away with everything they’d done to me and everyone else like us is beyond me." },
+                { trigger: 125000, text: "You know what? Fuck, Hailey Jennings! When I get out of this quartz prison, I’m going to make her suffer for turning against me." }
+            ];
+
+            // --- Game Functions ---
+
+            function updateDisplay() {
+                shardCountElem.textContent = shards.toLocaleString();
+                spcDisplayElem.textContent = spc;
+                // Check if any tools can be purchased
+                buyButtons.forEach(button => {
+                    const cost = parseInt(button.dataset.cost);
+                    const toolId = button.dataset.id;
+                    if (shards < cost || purchasedTools[toolId]) {
+                        button.disabled = true;
+                        button.classList.add('opacity-50', 'cursor-not-allowed');
+                        button.classList.remove('hover:bg-purple-700');
+                    } else {
+                        button.disabled = false;
+                        button.classList.remove('opacity-50', 'cursor-not-allowed');
+                        button.classList.add('hover:bg-purple-700');
+                    }
+                });
+                checkDialogue();
+            }
+
+            function showDialogue(text) {
+                dialogueTextElem.textContent = text;
+            }
+
+            let lastEncouragingIndex = -1;
+            let lastEncouragingTime = 0;
+            function checkDialogue() {
+                const currentMilestone = dialogueLines.find(line => typeof line.trigger === 'number' && shards >= line.trigger && !dialogTriggered[line.trigger]);
+                if (currentMilestone) {
+                    showDialogue(currentMilestone.text);
+                    dialogTriggered[currentMilestone.trigger] = true;
+                } else if (shards < 100) {
+                    if (Date.now() - (lastEncouragingTime || 0) > 8000) { // Show encouraging lines every 8 seconds
+                         lastEncouragingIndex = (lastEncouragingIndex + 1) % 2;
+                         const encouragingLines = dialogueLines.filter(line => line.trigger === 'pre_100');
+                         showDialogue(encouragingLines[lastEncouragingIndex].text);
+                         lastEncouragingTime = Date.now();
+                    }
+                }
+            }
+
+            function handlePendantClick() {
+                shards += spc;
+                updateDisplay();
+
+                if (shards >= totalShardsGoal) {
+                    endGame("final_choice");
+                }
+            }
+
+            function handleBuyTool(event) {
+                const button = event.target;
+                const cost = parseInt(button.dataset.cost);
+                const reduction = parseInt(button.dataset.reduction);
+                const newSpc = parseInt(button.dataset.spc);
+                const toolId = button.dataset.id;
+
+                if (shards >= cost) {
+                    shards -= reduction;
+                    spc += newSpc;
+                    purchasedTools[toolId] = true;
+                    updateDisplay();
+                    document.getElementById(`tool-${toolId}`).style.display = 'none';
+
+                    if (toolId == 1) { // First purchase trigger
+                        showDialogue(dialogueLines.find(line => line.trigger === 'buy_message').text);
+                    }
+                    if (toolId == 6) { // Branding Iron purchase trigger
+                        showDialogue(dialogueLines.find(line => line.trigger === 'tool_6').text);
+                    }
+                }
+            }
+
+            function handleTurnIn() {
+                endGame("good");
+            }
+
+            function endGame(endingType) {
+                pendantElem.removeEventListener('click', handlePendantClick);
+                buyButtons.forEach(button => button.disabled = true);
+                turnInButton.disabled = true;
+
+                let title = "";
+                let description = "";
+                let buttons = "";
+
+                if (endingType === "good") {
+                    title = "Good Ending";
+                    description = "You realize Emily's true nature and retreat to the bathroom to call the police. You turn yourself in, and while you feel terrible for the theft, you feel better knowing you stopped yourself from doing something far worse. A news article appears detailing your case, followed by a final image of you in a jail cell.";
+                    buttons = `<button onclick="restartGame()" class="mt-4 p-3 bg-purple-600 rounded-lg font-bold text-gray-100 hover:bg-purple-700 transition-colors">Play Again</button>`;
+                } else if (endingType === "final_choice") {
+                    title = "The Pendant Shatters";
+                    description = "You've done well, my friend. However, your work isn’t done yet.” The Branding Iron materializes in her grasp as she reveals that it was created by her master, Asmodeus. She asks you to join her crusade. The only catch is that she has to possess you. She promises to let you go once she becomes powerful enough to hunt for souls on her own. Do you join her?";
+                    buttons = `
+                        <button onclick="endGame('bad')" class="p-3 bg-green-600 rounded-lg font-bold text-gray-100 hover:bg-green-700 transition-colors mr-2">Yes</button>
+                        <button onclick="endGame('worst')" class="p-3 bg-red-600 rounded-lg font-bold text-gray-100 hover:bg-red-700 transition-colors">No</button>
+                    `;
+                } else if (endingType === "bad") {
+                    title = "Bad Ending";
+                    description = "Emily thanks you for making the right choice. She possesses you, and the branding iron is now in your hand. News articles show people found dead with the sigil of Asmodeus branded on them. You sit on your couch, looking at the branding iron, wondering if you made the right decision.";
+                    buttons = `<button onclick="restartGame()" class="mt-4 p-3 bg-purple-600 rounded-lg font-bold text-gray-100 hover:bg-purple-700 transition-colors">Play Again</button>`;
+                } else if (endingType === "worst") {
+                    title = "Worst Ending";
+                    description = "Emily frowns, disappointed. She brands you, killing you. A news article reports your mysterious death. A week later, you find yourself in Hell, surrounded by a few of Emily’s victims.";
+                    buttons = `<button onclick="restartGame()" class="mt-4 p-3 bg-purple-600 rounded-lg font-bold text-gray-100 hover:bg-purple-700 transition-colors">Play Again</button>`;
+                }
+
+                endingContent.innerHTML = `
+                    <h2 class="text-4xl font-bold text-red-500 mb-4 glowing-text">${title}</h2>
+                    <p class="text-xl text-gray-200 mb-6">${description}</p>
+                    ${buttons}
+                `;
+                endingModal.classList.remove('hidden');
+                endingModal.classList.add('flex');
+            }
+
+            window.restartGame = function() {
+                shards = 0;
+                spc = 1;
+                Object.keys(purchasedTools).forEach(key => delete purchasedTools[key]);
+                Object.keys(dialogTriggered).forEach(key => delete dialogTriggered[key]);
+
+                document.querySelectorAll('.tool-card').forEach(card => card.style.display = 'block');
+                endingModal.classList.add('hidden');
+                endingModal.classList.remove('flex');
+
+                pendantElem.addEventListener('click', handlePendantClick);
+                buyButtons.forEach(button => button.disabled = false);
+                turnInButton.disabled = false;
+                
+                showDialogue(dialogueLines[0].text);
+                updateDisplay();
+            }
+
+            // --- Event Listeners ---
+            pendantElem.addEventListener('click', handlePendantClick);
+            buyButtons.forEach(button => {
+                button.addEventListener('click', handleBuyTool);
+            });
+            turnInButton.addEventListener('click', handleTurnIn);
+
+            // Initial game setup
+            showDialogue(dialogueLines[0].text);
+            updateDisplay();
+        };
+    </script>
+</body>
+</html>
